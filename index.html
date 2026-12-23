@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نموذج تقييم الوضع الراهن وجاهزية التشغيل — مشروع منظومة أودو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --paper: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --ok: #15803d;
+      --warn: #b45309;
+      --err: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 20px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .brand strong { color: var(--primary); font-size: 1rem; display: block; }
+    .brand span { color: var(--muted); font-size: 0.78rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, textarea, select { font-family: inherit; font-size: 0.88rem; }
+    button.btn {
+      border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+      padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600;
+    }
+    button.btn:hover { background: #f8fafc; }
+    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.accent { background: #f0fdfa; color: var(--accent); border-color: #99f6e4; }
+    .container { max-width: 1180px; margin: 22px auto 64px; padding: 0 16px; }
+    .sheet {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 16px; padding: 28px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+    }
+    .header-box {
+      border-bottom: 3px solid var(--primary); padding-bottom: 14px; margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-end;
+    }
+    .header-box h1 { margin: 0; font-size: 1.32rem; color: var(--primary); }
+    .badge {
+      background: var(--primary-light); color: var(--primary);
+      border: 1px solid #bfdbfe; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
+    .meta-note {
+      background: #f8fafc; border-right: 4px solid var(--primary);
+      padding: 12px 14px; border-radius: 8px; font-size: 0.88rem; color: var(--muted); margin-bottom: 18px;
+    }
+    .ref-note {
+      background: #fffbeb; border: 1px solid #fde68a; border-right: 4px solid var(--warn);
+      padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; color: #78350f; margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-weight: 600; font-size: 0.86rem; }
+    input[type="text"], input[type="date"], input[type="number"], textarea, select {
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    h2 {
+      margin: 26px 0 10px; padding: 8px 12px; background: var(--primary-light);
+      border-right: 4px solid var(--primary); border-radius: 6px; color: var(--primary); font-size: 1.04rem;
+    }
+    .q-desc { color: var(--muted); font-size: 0.86rem; margin: 0 0 10px; }
+    .legend {
+      background: #f8fafc; border: 1px dashed var(--line); border-radius: 8px;
+      padding: 10px 12px; font-size: 0.82rem; color: var(--muted); margin-bottom: 12px;
+    }
+    .table-wrap { overflow-x: auto; margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
+    th, td { border-bottom: 1px solid var(--line); border-left: 1px solid #e2e8f0; padding: 8px 6px; text-align: center; font-size: 0.83rem; vertical-align: middle; }
+    th:last-child, td:last-child { border-left: none; }
+    th:first-child, td:first-child { text-align: right; padding-right: 10px; }
+    th { background: #f8fafc; color: var(--primary); font-weight: 700; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+    .opt {
+      display: flex; align-items: center; gap: 7px; border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 12px; background: #fff; cursor: pointer; font-size: 0.86rem;
+    }
+    .opt.active { border-color: var(--primary); background: var(--primary-light); font-weight: 600; }
+    .ratio-box { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .ratio-box input { width: 54px; text-align: center; padding: 5px 4px; }
+    .cell-input { width: 100%; min-width: 170px; padding: 6px 8px; font-size: 0.82rem; border: 1px solid var(--line); border-radius: 6px; }
+    .summary-card {
+      margin-top: 20px; border: 1px solid #99f6e4; background: #f0fdfa;
+      border-radius: 12px; padding: 16px; display: none;
+    }
+    .summary-card h3 { margin: 0 0 8px; color: var(--accent); font-size: 1rem; }
+    .summary-list { margin: 0; padding-right: 18px; font-size: 0.9rem; }
+    .status-box { margin-top: 14px; padding: 12px 16px; border-radius: 10px; display: none; font-size: 0.9rem; font-weight: 600; }
+    .status-box.ok { display: block; background: #dcfce7; color: var(--ok); border: 1px solid #86efac; }
+    .status-box.err { display: block; background: #fee2e2; color: var(--err); border: 1px solid #fca5a5; }
+    .final-note {
+      margin-top: 14px; padding: 10px 14px; border-radius: 8px; background: #fef2f2;
+      border: 1px solid #fecaca; color: #991b1b; font-size: 0.85rem; font-weight: 600;
+    }
+    @media print { .topbar, .no-print { display: none !important; } .sheet { border: none; box-shadow: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <strong>نموذج تقييم الوضع الراهن وجاهزية التشغيل — مشروع منظومة أودو</strong>
+      <span>برنامج انطلاقة الفنية 4.9.90 • إشعار إلى: mariam90mohammed90@gmail.com</span>
+    </div>
+    <div class="actions">
+      <button class="btn accent" onclick="toggleSummary()">ملخص الجاهزية</button>
+      <button class="btn" onclick="window.print()">طباعة / PDF</button>
+      <button class="btn primary" onclick="submitForm()">إرسال النموذج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="sheet">
+      <div class="header-box">
+        <div>
+          <div style="font-size:0.84rem;color:var(--muted);font-weight:600;">برنامج انطلاقة الفنية 4.9.90</div>
+          <h1>نموذج تقييم الوضع الراهن وجاهزية التشغيل — مشروع منظومة أودو</h1>
+        </div>
+        <span class="badge">تقييم الجاهزية التشغيلية</span>
+      </div>
+
+      <div class="meta-note">
+        <strong>الغرض:</strong> تحديد الموقف الفعلي للمشروع، ومدى جاهزية الإدارات للتشغيل، والمعوقات والمخاطر التي قد تمنع استكمال المنظومة أو استمرار استخدامها.
+        <br><strong>تعليمات:</strong> يعبئ النموذج مدير المشروع بالتنسيق مع مسؤولي الإدارات. تُسجل الحالة الفعلية بتاريخ التقييم فقط؛ اكتمال التدريب لا يعني اجتياز الاختبار أو الجاهزية للتشغيل.
+      </div>
+
+      <div class="grid-2">
+        <label class="field">اسم مدير المشروع
+          <input type="text" data-key="pmName" placeholder="أدخل اسم مدير المشروع" />
+        </label>
+        <label class="field">تاريخ التقييم
+          <input type="date" data-key="evalDate" />
+        </label>
+      </div>
+
+      <h2>01 — الموقف العام للمشروع</h2>
+      <div class="ref-note">
+        <strong>مرجع التقييم:</strong> تقرير التحول والتطوير الاستراتيجي (أصيل سليمان الزوي، ديسمبر 2026، ص 6–7 و12–13). أورد التقرير 225 ساعة متعاقداً عليها، و114 ساعة مستهلكة، و110 ساعات رصيداً مبلغاً به مقابل 111 ساعة بالحساب. يرجى تحديث الأرقام بعد المطابقة.
+      </div>
+      <div class="grid-5">
+        <label class="field">الساعات المتعاقد عليها
+          <input type="number" data-key="hoursContracted" placeholder="مثال: 225" />
+        </label>
+        <label class="field">الساعات المستهلكة
+          <input type="number" data-key="hoursUsed" placeholder="مثال: 114" />
+        </label>
+        <label class="field">المتبقية المؤكدة
+          <input type="number" data-key="hoursRemaining" placeholder="بعد المطابقة" />
+        </label>
+        <label class="field">المقدرة لاستكمال الأعمال
+          <input type="number" data-key="hoursEstimated" placeholder="تقدير فعلي" />
+        </label>
+        <label class="field">الفجوة إن وجدت
+          <input type="number" data-key="hoursGap" placeholder="إن وجدت" />
+        </label>
+      </div>
+
+      <div style="font-weight:700;font-size:0.9rem;margin-top:8px;">هل يمكن استكمال النطاق واجتياز الاختبارات بحلول الموعد المستهدف 15 يناير 2027؟</div>
+      <div class="opts" id="targetDateOpts"></div>
+
+      <div style="font-weight:700;font-size:0.9rem;margin-top:8px;">حالة الاستخدام الحالية:</div>
+      <div class="opts" id="usageOpts"></div>
+
+      <h2>02 — موقف التدريب والاختبارات والجاهزية لكل إدارة</h2>
+      <div class="legend">
+        <strong>التهيئة والتدريب:</strong> ك = مكتمل، ج = جزئي، ل = لم يبدأ، غ = غير معلوم. |
+        <strong>متدربون / مطلوبون:</strong> عدد من تلقوا التدريب فعلياً / إجمالي المطلوب تدريبهم. |
+        <strong>الاختبار العملي:</strong> م = مجتاز، ج = اجتاز جزئياً، ر = لم يجتز، ل = لم يُختبر بعد، غ = غير معلوم. |
+        <strong>اعتماد الإدارة:</strong> ن = نعم، ل = لا، غ = غير معلوم. |
+        <strong>جاهزية التشغيل:</strong> ج = جاهز، ش = بشروط، ل = غير جاهز، غ = غير معلوم.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:16%;">الإدارة / القسم</th>
+              <th>التهيئة</th>
+              <th>تدريب</th>
+              <th>متدربون / مطلوبون</th>
+              <th>الاختبار العملي</th>
+              <th>اعتماد الإدارة</th>
+              <th>جاهزية التشغيل</th>
+            </tr>
+          </thead>
+          <tbody id="readinessBody"></tbody>
+        </table>
+      </div>
+      <label class="field">أي جهة أخرى ضمن النطاق الفعلي:
+        <input type="text" data-key="otherEntity" placeholder="اذكر أي جهة أخرى إن وجدت..." />
+      </label>
+
+      <h2>03 — ملاءمة النظام لأعمال الإدارات والمعوقات</h2>
+      <div class="legend">
+        <strong>الملاءمة:</strong> ن = مناسب، ج = مناسب جزئياً، ل = غير مناسب، غ = لم يتم التحقق. اكتب «لم يُختبر» عند عدم إجراء الاختبار، و«لا توجد» عند عدم وجود مشكلة بعد التحقق.
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%;">الإدارة وأمثلة للعمليات المطلوب التحقق منها</th>
+              <th style="width:14%;">ملائم؟</th>
+              <th style="width:30%;">أهم مشكلة أو فجوة قائمة وأثرها</th>
+              <th style="width:28%;">الحل المطلوب والمسؤول والموعد</th>
+            </tr>
+          </thead>
+          <tbody id="fitBody"></tbody>
+        </table>
+      </div>
+
+      <h2>04 — الاختبارات المشتركة والتأكد من التكامل</h2>
+      <p class="q-desc">حدد نتيجة الاختبار الفعلي للدورات الأساسية المترابطة، لا مجرد شرحها أثناء التدريب.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:45%;">الاختبار المشترك</th>
+              <th>اجتاز</th>
+              <th>جزئياً</th>
+              <th>لم يجتز</th>
+              <th>لم يُختبر</th>
+              <th>خارج النطاق</th>
+            </tr>
+          </thead>
+          <tbody id="integrationBody"></tbody>
+        </table>
+      </div>
+      <label class="field">أهم خلل في الربط بين الإدارات، إن وجد:
+        <textarea data-key="integrationDefect" placeholder="صف أهم خلل في التكامل بين الإدارات إن وجد..."></textarea>
+      </label>
+
+      <h2>05 — المخاطر المحتملة قبل التشغيل وبعده</h2>
+      <p class="q-desc">حدد درجة كل خطر: 3 = مرتفع، 2 = متوسط، 1 = منخفض، مع الفصل بين الخطر غير الموجود والخطر غير المعلوم.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:48%;">المخاطر المحتملة</th>
+              <th>3</th>
+              <th>2</th>
+              <th>1</th>
+              <th>لا يوجد</th>
+              <th>غير معلوم</th>
+            </tr>
+          </thead>
+          <tbody id="risksBody"></tbody>
+        </table>
+      </div>
+      <label class="field">مخاطر أخرى، إن وجدت:
+        <textarea data-key="otherRisks" placeholder="أضف أي مخاطر أخرى..."></textarea>
+      </label>
+
+      <h2>06 — الاستعداد للتشغيل والاستمرار</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:52%;">المتطلب</th>
+              <th>نعم</th>
+              <th>جزئياً</th>
+              <th>لا</th>
+              <th>غير معلوم</th>
+            </tr>
+          </thead>
+          <tbody id="continuityBody"></tbody>
+        </table>
+      </div>
+
+      <h2>07 — الأولويات والقرار المطلوب</h2>
+      <p class="q-desc">ما أهم ثلاثة إجراءات عاجلة لاستكمال المشروع ومعالجة المخاطر؟ اذكر المسؤول والموعد لكل إجراء.</p>
+      <div class="grid-3">
+        <label class="field">1. الإجراء الأول (المسؤول + الموعد)
+          <input type="text" data-key="action1" placeholder="الإجراء — المسؤول — الموعد" />
+        </label>
+        <label class="field">2. الإجراء الثاني (المسؤول + الموعد)
+          <input type="text" data-key="action2" placeholder="الإجراء — المسؤول — الموعد" />
+        </label>
+        <label class="field">3. الإجراء الثالث (المسؤول + الموعد)
+          <input type="text" data-key="action3" placeholder="الإجراء — المسؤول — الموعد" />
+        </label>
+      </div>
+
+      <div style="font-weight:700;font-size:0.9rem;margin-top:10px;">توصية مدير المشروع بخصوص التشغيل:</div>
+      <div class="opts" id="recommendationOpts"></div>
+
+      <div class="grid-2">
+        <label class="field">أهم شرط أو قرار مطلوب من الإدارة العليا:
+          <input type="text" data-key="topMgmtDecision" placeholder="اذكر أهم قرار أو شرط مطلوب..." />
+        </label>
+        <label class="field">الموعد المقترح للتشغيل الفعلي:
+          <input type="date" data-key="proposedGoLive" />
+        </label>
+      </div>
+
+      <div class="final-note">
+        لا يُعد التشغيل جاهزاً قبل اجتياز الاختبارات الأساسية، واعتماد الإدارات، والتحقق من البيانات والصلاحيات، وإغلاق المعوقات الحرجة.
+      </div>
+
+      <div id="summaryCard" class="summary-card">
+        <h3>ملخص تقييم جاهزية مشروع أودو</h3>
+        <ul class="summary-list" id="summaryList"></ul>
+      </div>
+
+      <div id="statusBox" class="status-box"></div>
+    </div>
+  </main>
+
+  <script>
+    const APPS_URL = "https://script.google.com/macros/s/AKfycbymTYl1BXu6HDD8QVAREAm_6i2vK-cNjzfj4Crr-0ae8AXnjRDC4P7MZfxxbjWlFi_U/exec";
+    const TARGET_EMAIL = "mariam90mohammed90@gmail.com";
+    const STORAGE_KEY = "intilaqa_odoo_readiness_v1";
+
+    const DEPTS = ["المشتريات", "المخازن", "المبيعات", "الإنتاج", "الجودة", "الصيانة", "المالية", "الموارد البشرية"];
+    const FIT_ITEMS = [
+      "المشتريات — طلبات الشراء والموافقات والتوريد.",
+      "المخازن — الاستلام والصرف والتحويل والأرصدة.",
+      "المبيعات — طلبات الوكلاء والتسليم والفواتير.",
+      "الإنتاج — أوامر التصنيع والمراحل والمواد والهدر والخردة.",
+      "الجودة — الفحص والرفض وعدم المطابقة.",
+      "الصيانة — طلبات الصيانة والأعطال والخطط الوقائية.",
+      "المالية — الدليل المحاسبي ومراكز التكلفة والتقييم المخزني والقيود والتقارير.",
+      "الموارد البشرية — بيانات الموظفين والحضور والإجازات والرواتب وفق النطاق."
+    ];
+    const INTEGRATION_ITEMS = [
+      "دورة الشراء والاستلام والمخزون والأثر المالي.",
+      "دورة صرف المواد والتصنيع والفحص وتسليم الإنتاج والمخزون.",
+      "دورة طلب البيع والتسليم والفوترة والأثر المالي.",
+      "ربط استهلاك المواد والهدر ومخرجات الإنتاج بالتكاليف والقيود.",
+      "دورة طلب الصيانة وتنفيذها وتسجيل أثرها (وفق النطاق).",
+      "دورة الموارد البشرية والأثر المالي للرواتب (وفق النطاق)."
+    ];
+    const RISK_ITEMS = [
+      "عدم كفاية الساعات أو تأخر المورد عن إكمال المشروع.",
+      "عدم ملاءمة النظام لطبيعة العمل أو الإجراءات والصلاحيات.",
+      "عدم دقة البيانات الأساسية والأرصدة عند الانتقال.",
+      "عدم اجتياز الاختبارات أو عدم تكامل الإدارات.",
+      "ضعف التدريب أو الاعتماد على موظف واحد دون بديل.",
+      "رفض الاستخدام أو العودة للعمل اليدوي وازدواجية التسجيل.",
+      "أخطاء القيود والتكاليف والمخزون والتقارير.",
+      "غياب الدعم الفني ومعالجة الأعطال بعد الإطلاق.",
+      "فقد البيانات أو تعطل النظام دون خطة استمرارية.",
+      "استمرار العمل المجزأ وعدم الاستفادة من تكلفة المشروع."
+    ];
+    const CONTINUITY_ITEMS = [
+      "تم تحديد مستخدم أساسي وبديل ومسؤول اعتماد لكل إدارة.",
+      "تم التحقق من البيانات والصلاحيات وإغلاق العوائق الحرجة.",
+      "توجد خطة للانتقال ومتابعة الاستخدام وإيقاف الازدواجية.",
+      "توجد آلية للدعم الفني والنسخ الاحتياطي واستعادة البيانات."
+    ];
+
+    function makeSelect(key, opts) {
+      return `<select data-key="${key}"><option value="">—</option>${opts.map(o => `<option value="${o}">${o}</option>`).join("")}</select>`;
+    }
+
+    function render() {
+      const targetOpts = ["نعم", "بشروط", "لا", "غير مؤكد"];
+      document.getElementById("targetDateOpts").innerHTML = targetOpts.map(o => `
+        <label class="opt" data-wrap><input type="radio" name="targetDateStatus" value="${o}" data-key="targetDateStatus" /><span>${o}</span></label>
+      `).join("");
+
+      const usageOpts = ["لم يبدأ", "تجريبي", "فعلي جزئي", "فعلي كامل"];
+      document.getElementById("usageOpts").innerHTML = usageOpts.map(o => `
+        <label class="opt" data-wrap><input type="radio" name="usageStatus" value="${o}" data-key="usageStatus" /><span>${o}</span></label>
+      `).join("");
+
+      const recOpts = ["جاهز للتشغيل", "تشغيل مرحلي مشروط", "تأجيل التشغيل"];
+      document.getElementById("recommendationOpts").innerHTML = recOpts.map(o => `
+        <label class="opt" data-wrap><input type="radio" name="recommendation" value="${o}" data-key="recommendation" /><span>${o}</span></label>
+      `).join("");
+
+      document.getElementById("readinessBody").innerHTML = DEPTS.map((d, i) => `
+        <tr>
+          <td><strong>${d}</strong></td>
+          <td>${makeSelect(`rd_prep_${i}`, ["ك", "ج", "ل", "غ"])}</td>
+          <td>${makeSelect(`rd_train_${i}`, ["ك", "ج", "ل", "غ"])}</td>
+          <td><div class="ratio-box"><input type="number" data-key="rd_done_${i}" placeholder="فعلي" /> / <input type="number" data-key="rd_req_${i}" placeholder="مطلوب" /></div></td>
+          <td>${makeSelect(`rd_test_${i}`, ["م", "ج", "ر", "ل", "غ"])}</td>
+          <td>${makeSelect(`rd_appr_${i}`, ["ن", "ل", "غ"])}</td>
+          <td>${makeSelect(`rd_ready_${i}`, ["ج", "ش", "ل", "غ"])}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("fitBody").innerHTML = FIT_ITEMS.map((item, i) => `
+        <tr>
+          <td><strong>${item}</strong></td>
+          <td>${makeSelect(`fit_st_${i}`, ["ن", "ج", "ل", "غ"])}</td>
+          <td><input type="text" class="cell-input" data-key="fit_gap_${i}" placeholder="المشكلة أو «لم يُختبر»" /></td>
+          <td><input type="text" class="cell-input" data-key="fit_fix_${i}" placeholder="الحل — المسؤول — الموعد" /></td>
+        </tr>
+      `).join("");
+
+      const intCols = ["اجتاز", "جزئياً", "لم يجتز", "لم يُختبر", "خارج النطاق"];
+      document.getElementById("integrationBody").innerHTML = INTEGRATION_ITEMS.map((item, i) => `
+        <tr>
+          <td><strong>${item}</strong></td>
+          ${intCols.map(c => `<td><input type="radio" name="int_${i}" value="${c}" data-key="int_${i}" /></td>`).join("")}
+        </tr>
+      `).join("");
+
+      const riskCols = ["3", "2", "1", "لا يوجد", "غير معلوم"];
+      document.getElementById("risksBody").innerHTML = RISK_ITEMS.map((item, i) => `
+        <tr>
+          <td><strong>${item}</strong></td>
+          ${riskCols.map(c => `<td><input type="radio" name="risk_${i}" value="${c}" data-key="risk_${i}" /></td>`).join("")}
+        </tr>
+      `).join("");
+
+      const contCols = ["نعم", "جزئياً", "لا", "غير معلوم"];
+      document.getElementById("continuityBody").innerHTML = CONTINUITY_ITEMS.map((item, i) => `
+        <tr>
+          <td><strong>${item}</strong></td>
+          ${contCols.map(c => `<td><input type="radio" name="cont_${i}" value="${c}" data-key="cont_${i}" /></td>`).join("")}
+        </tr>
+      `).join("");
+
+      bind();
+      restore();
+      updateOptUI();
+    }
+
+    function updateOptUI() {
+      document.querySelectorAll("[data-wrap]").forEach(el => {
+        const inp = el.querySelector("input");
+        el.classList.toggle("active", Boolean(inp && inp.checked));
+      });
+    }
+
+    function collect() {
+      const data = {};
+      document.querySelectorAll("[data-key]").forEach(el => {
+        const k = el.dataset.key;
+        if (el.type === "radio") { if (el.checked) data[k] = el.value; }
+        else data[k] = el.value;
+      });
+      return {
+        program: "انطلاقة الفنية 4.9.90",
+        departmentKey: "odoo_readiness_assessment",
+        departmentName: "نموذج تقييم الوضع الراهن وجاهزية التشغيل — مشروع منظومة أودو",
+        targetEmail: TARGET_EMAIL,
+        submittedAt: new Date().toISOString(),
+        data
+      };
+    }
+
+    function persist() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collect().data));
+      updateOptUI();
+    }
+
+    function restore() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (!saved) return;
+      document.querySelectorAll("[data-key]").forEach(el => {
+        const k = el.dataset.key;
+        if (el.type === "radio") el.checked = saved[k] === el.value;
+        else if (saved[k] !== undefined) el.value = saved[k];
+      });
+    }
+
+    function bind() {
+      document.querySelectorAll("[data-key]").forEach(el => {
+        el.oninput = persist;
+        el.onchange = persist;
+      });
+    }
+
+    function toggleSummary() {
+      const d = collect().data;
+      const readyCount = DEPTS.filter((_, i) => d[`rd_ready_${i}`] === "ج").length;
+      const highRisks = RISK_ITEMS.filter((_, i) => d[`risk_${i}`] === "3").length;
+      document.getElementById("summaryList").innerHTML = `
+        <li><strong>مدير المشروع:</strong> ${d.pmName || "غير محدد"}</li>
+        <li><strong>الساعات (متعاقد / مستهلك / متبقٍ):</strong> ${d.hoursContracted || "—"} / ${d.hoursUsed || "—"} / ${d.hoursRemaining || "—"}</li>
+        <li><strong>إمكانية الإكمال قبل 15 يناير 2027:</strong> ${d.targetDateStatus || "غير محدد"}</li>
+        <li><strong>الإدارات الجاهزة للتشغيل (ج):</strong> ${readyCount} من ${DEPTS.length}</li>
+        <li><strong>المخاطر المرتفعة (3):</strong> ${highRisks} من ${RISK_ITEMS.length}</li>
+        <li><strong>توصية التشغيل:</strong> ${d.recommendation || "غير محدد"}</li>
+      `;
+      const card = document.getElementById("summaryCard");
+      card.style.display = card.style.display === "block" ? "none" : "block";
+    }
+
+    function showStatus(msg, type) {
+      const b = document.getElementById("statusBox");
+      b.textContent = msg;
+      b.className = "status-box " + type;
+    }
+
+    async function submitForm() {
+      const payload = collect();
+      if (!payload.data.pmName?.trim()) {
+        showStatus("يرجى إدخال اسم مدير المشروع قبل الإرسال.", "err");
+        return;
+      }
+      try {
+        showStatus("جاري إرسال النموذج إلى Google Sheets والبريد الإلكتروني...", "ok");
+        await fetch(APPS_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        showStatus("تم إرسال نموذج تقييم منظومة أودو بنجاح إلى Google Sheets وإشعار إلى: " + TARGET_EMAIL, "ok");
+      } catch (e) {
+        showStatus("تعذر الإرسال: " + e.message, "err");
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
